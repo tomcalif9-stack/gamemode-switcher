@@ -114,8 +114,6 @@ bool AstroPlusPopup::init() {
         hint->runAction(CCFadeIn::create(0.5f));
     }
 
-    m_mainLayer->setOpacity(0);
-    m_mainLayer->runAction(CCFadeIn::create(0.22f));
     return true;
 }
 
