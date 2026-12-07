@@ -10,18 +10,21 @@ bool HookPlayLayer::init(GJGameLevel* level, bool useReplay) {
         return false;
     }
 
-    // Use the game's native completion entry point immediately after PlayLayer
-    // initialization, as in known instant-complete implementations.
-    // Practice mode is deliberately excluded.
+    // Queue completion instead of calling levelComplete during init, when
+    // the level transition and gameplay objects may not be fully active.
     const bool finishOnLoad = Mod::get()->getSavedValue<bool>("finish-level-enabled", false);
-    if (finishOnLoad && !m_isPracticeMode) {
-        this->levelComplete();
-    }
+    m_fields->m_finishQueued = finishOnLoad && !m_isPracticeMode;
     return true;
 }
 
 void HookPlayLayer::update(float dt) {
     PlayLayer::update(dt);
+
+    // Complete once, after the game's normal update has run.
+    if (m_fields->m_finishQueued && !m_isPracticeMode) {
+        m_fields->m_finishQueued = false;
+        this->levelComplete();
+    }
 }
 
 int HookPlayLayer::getCurrentPlayerState() {
