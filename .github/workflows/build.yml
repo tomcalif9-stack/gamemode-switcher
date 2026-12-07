@@ -2,6 +2,7 @@ name: Build Geode Mod
 
 on:
   push:
+  workflow_dispatch:
 
 jobs:
   build:
