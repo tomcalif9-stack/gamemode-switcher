@@ -73,7 +73,6 @@ public:
         finishNow->setPosition(0, -30);
         m_menu->addChild(finishNow);
         m_menu->setTouchEnabled(true);
-        m_menu->setHandlerPriority(-500);
         return true;
     }
 
@@ -269,7 +268,6 @@ bool SwitcherPopup::init() {
     portalButton->setScale(0.9f);
     portalMenu->addChild(portalButton);
     portalMenu->setTouchEnabled(true);
-    portalMenu->setHandlerPriority(-500);
     m_mainLayer->addChildAtPosition(portalMenu, Anchor::Center, ccp(0, -95.f));
 
     // Secret menu shortcut: bottom-right lock icon.
