@@ -7,14 +7,14 @@
 		"ios": "2.2091"
 	},
 	"id": "capeling.gamemode-switcher",
-	"name": "Gamemode Swapper",
+	"name": "AstroPlus",
 	"links": {
-		"source": "https://github.com/capeling/gamemode-switcher",
-		"homepage": "https://twitter.com/capelingg"
+		"source": "https://github.com/tomcalif9-stack/gamemode-switcher",
+		"homepage": "https://github.com/tomcalif9-stack/gamemode-switcher"
 	},
-	"version": "v1.1.0",
-	"developer": "capeling",
-	"description": "Geometry Dash player editor.",
+	"version": "v1.0.0",
+	"developer": "tomcalif9-stack",
+	"description": "A Geometry Dash player editor with an astronomy-themed animated hub. Existing player controls are retained.",
 	"dependencies": {
 		"geode.node-ids": {
 			"version": "1.24.0-beta.1",
@@ -32,7 +32,6 @@
 		"gameplay",
 		"interface",
 		"customization",
-		"cheat",
 		"offline",
 		"utility"
 	]
