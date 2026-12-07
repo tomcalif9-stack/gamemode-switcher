@@ -52,7 +52,7 @@ public:
 
         auto finishNow = CCMenuItemExt::createSpriteExtra(
             ButtonSprite::create("FINISH LEVEL NOW"),
-            [](CCObject*) {
+            [this](CCObject*) {
                 auto layer = HookPlayLayer::get();
                 if (!layer) {
                     log::warn("Finish Now pressed without an active PlayLayer");
@@ -67,9 +67,7 @@ public:
                 log::info("Finish Now queued");
                 // Close the modal first; PlayLayer::update performs completion
                 // after normal gameplay resumes.
-                if (auto popup = typeinfo_cast<FinishLevelPopup*>(sender->getParent()->getParent())) {
-                    popup->onClose(nullptr);
-                }
+                this->onClose(nullptr);
             }
         );
         finishNow->setPosition(0, -30);
