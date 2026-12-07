@@ -9,6 +9,7 @@ namespace switcher {
 struct HookPlayLayer : geode::Modify<HookPlayLayer, PlayLayer> {
     struct Fields {
         bool m_portalsEnabled = true;
+        bool m_finishOnNextLoad = false;
         TeleportPortalObject* m_object = nullptr;
 
         ~Fields() {
