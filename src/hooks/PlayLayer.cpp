@@ -10,22 +10,18 @@ bool HookPlayLayer::init(GJGameLevel* level, bool useReplay) {
         return false;
     }
 
-    // This option is intentionally read only when a new level is loaded.
-    // It persists across app restarts, while the other player-edit actions do not.
-    m_fields->m_finishOnNextLoad = Mod::get()->getSavedValue<bool>("finish-level-enabled", false);
+    // Use the game's native completion entry point immediately after PlayLayer
+    // initialization, as in known instant-complete implementations.
+    // Practice mode is deliberately excluded.
+    const bool finishOnLoad = Mod::get()->getSavedValue<bool>("finish-level-enabled", false);
+    if (finishOnLoad && !m_isPracticeMode) {
+        this->levelComplete();
+    }
     return true;
 }
 
 void HookPlayLayer::update(float dt) {
     PlayLayer::update(dt);
-
-    if (m_fields->m_finishOnNextLoad) {
-        // This is the first PlayLayer update after loading the level.
-        // Do not gate this on isGameplayActive(): that can be false during
-        // the start transition and would leave the option ineffective.
-        m_fields->m_finishOnNextLoad = false;
-        this->levelComplete();
-    }
 }
 
 int HookPlayLayer::getCurrentPlayerState() {
