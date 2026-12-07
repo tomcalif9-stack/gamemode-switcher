@@ -5,6 +5,26 @@ using namespace geode::prelude;
 
 namespace switcher {
 
+bool HookPlayLayer::init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
+    if (!PlayLayer::init(level, useReplay, dontCreateObjects)) {
+        return false;
+    }
+
+    // This option is intentionally read only when a new level is loaded.
+    // It persists across app restarts, while the other player-edit actions do not.
+    m_fields->m_finishOnNextLoad = Mod::get()->getSavedValue<bool>("finish-level-enabled", false);
+    return true;
+}
+
+void HookPlayLayer::update(float dt) {
+    PlayLayer::update(dt);
+
+    if (m_fields->m_finishOnNextLoad && isGameplayActive()) {
+        m_fields->m_finishOnNextLoad = false;
+        this->levelComplete();
+    }
+}
+
 int HookPlayLayer::getCurrentPlayerState() {
     if(m_player1->isInNormalMode()) return 0;
     else if(m_player1->m_isShip) return 1;
