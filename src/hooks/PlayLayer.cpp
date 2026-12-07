@@ -108,9 +108,16 @@ void HookPlayLayer::performActionOnPlayer(Action action) {
 
         //13-17 misc
         case PlatformerToggle: {
-            m_player1->m_isPlatformer = !m_player1->m_isPlatformer;
+            // Keep the game layer and player objects in sync. Updating only
+            // PlayerObject can leave the layer/input state in normal mode.
+            const bool platformer = !m_isPlatformer;
+            m_isPlatformer = platformer;
+            m_player1->m_isPlatformer = platformer;
+            if (m_player2) {
+                m_player2->m_isPlatformer = platformer;
+            }
 #ifdef GEODE_IS_MOBILE
-            m_uiLayer->togglePlatformerMode(m_player1->m_isPlatformer);
+            m_uiLayer->togglePlatformerMode(platformer);
 #endif
             break;
         }
