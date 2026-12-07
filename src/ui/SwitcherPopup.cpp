@@ -36,12 +36,12 @@ public:
         auto finishNowSprite = ButtonSprite::create("FINISH LEVEL NOW");
         auto finishNow = CCMenuItemExt::createSpriteExtra(finishNowSprite, [this](CCObject*) {
             auto layer = HookPlayLayer::get();
-            // Closing the popup resumes gameplay. Complete only after the pause
-            // caused by this popup has been removed.
+            // Do not complete practice runs.
+            if (!layer || layer->m_isPracticeMode) return;
             this->onClose(nullptr);
-            if (layer) {
-                layer->levelComplete();
-            }
+            // The game's own completion entry point (same native call used by
+            // instant-complete examples) is invoked after dismissing the modal.
+            layer->levelComplete();
         });
         m_menu->addChild(finishNow);
         finishNow->setPosition(0, -55);
@@ -231,8 +231,7 @@ bool SwitcherPopup::init() {
     auto portalMenu = CCMenu::create();
     auto portalButton = createMiscToggler("portalOn.png"_spr, "portalOff.png"_spr, 17);
     portalMenu->addChild(portalButton);
-    portalMenu->setPosition(m_mainLayer->getContentWidth() / 2.f, -95.f);
-    m_mainLayer->addChild(portalMenu);
+    m_mainLayer->addChildAtPosition(portalMenu, Anchor::Center, ccp(0, -95.f));
 
     // Secret menu shortcut: bottom-right lock icon.
     auto lockMenu = CCMenu::create();
