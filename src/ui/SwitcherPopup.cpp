@@ -19,7 +19,7 @@ bool SwitcherPopup::init() {
     if (!Popup::init(400, 240, "geode.loader/GE_square02.png"))
         return false;
 
-    setTitle("Edit Player", "bigFont.fnt");
+    setTitle("Player Editor", "bigFont.fnt");
     addCorners(Corner::Blue, Corner::Blue);
 
     auto closeSpr = ButtonSprite::create("OK");
@@ -61,7 +61,7 @@ bool SwitcherPopup::init() {
         createSpeed("boost_04_001.png", 11),
         createSpeed("boost_05_001.png", 12)
     };
-    
+
     m_miscBtns = {
         createMiscToggler("platOn.png"_spr,    "platOff.png"_spr,    13),
         createMiscToggler("sizeOn.png"_spr,    "sizeOff.png"_spr,    14),
@@ -83,10 +83,27 @@ bool SwitcherPopup::init() {
     m_speedMenu->updateLayout();
 
     for(const auto& btn : m_miscBtns) {
-        if(!btn) break;
+        if(!btn) continue;
         m_miscMenu->addChild(btn);
     }
     m_miscMenu->updateLayout();
+
+    // Stagger the original controls in gently; no buttons or actions are removed.
+    int animationIndex = 0;
+    auto animateButtons = [&animationIndex](const auto& buttons) {
+        for (const auto& btn : buttons) {
+            if (!btn) continue;
+            btn->setScale(0.01f);
+            btn->runAction(CCSequence::create(
+                CCDelayTime::create(0.025f * animationIndex++),
+                CCEaseBackOut::create(CCScaleTo::create(0.22f, 1.f)),
+                nullptr
+            ));
+        }
+    };
+    animateButtons(m_gamemodeBtns);
+    animateButtons(m_speedBtns);
+    animateButtons(m_miscBtns);
 
     return true;
 }
@@ -107,7 +124,7 @@ geode::Ref<CCMenuItemSpriteExtra> SwitcherPopup::createGamemode(const char* spri
 
     auto disabledImage = CCSprite::createWithSpriteFrameName(spriteOn);
     disabledImage->setScale(0.9f);
-    
+
     ret->setDisabledImage(disabledImage);
     ret->setEnabled(action != m_localGamemodeState);
 
@@ -138,7 +155,6 @@ geode::Ref<CCMenuItemToggler> SwitcherPopup::createMiscToggler(const char* sprit
     geode::Ref<CCMenuItemToggler> ret = CCMenuItemExt::createTogglerWithFrameName(spriteOn, spriteOff, 0.9f, [this](auto sender){
         if(m_actions[sender->getTag() - 11] == static_cast<Action>(sender->getTag())) m_actions[sender->getTag() - 11] = static_cast<Action>(-1);
         else m_actions[sender->getTag() - 11] = static_cast<Action>(sender->getTag());
-        //updateMiscButtons();
     });
 
     ret->setTag(action);
