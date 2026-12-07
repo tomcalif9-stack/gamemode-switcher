@@ -25,13 +25,24 @@ public:
         setTitle("Finish Level");
         addCorners(Corner::Blue, Corner::Blue);
 
-        auto info = CCLabelBMFont::create("Takes effect after re-entering a level.", "bigFont.fnt");
-        info->setScale(0.38f);
-        m_mainLayer->addChildAtPosition(info, Anchor::Center, ccp(0, 42));
+        auto info = CCLabelBMFont::create("Saved setting: auto-finish on level load", "bigFont.fnt");
+        info->setScale(0.36f);
+        m_mainLayer->addChildAtPosition(info, Anchor::Center, ccp(0, 48));
 
         m_menu = CCMenu::create();
-        m_mainLayer->addChildAtPosition(m_menu, Anchor::Center, ccp(0, -5));
+        m_mainLayer->addChildAtPosition(m_menu, Anchor::Center, ccp(0, 8));
         refreshButton();
+
+        auto finishNowSprite = ButtonSprite::create("FINISH LEVEL NOW");
+        auto finishNow = CCMenuItemExt::createSpriteExtra(finishNowSprite, [](CCObject*) {
+            auto layer = HookPlayLayer::get();
+            if (layer && layer->isGameplayActive()) {
+                layer->levelComplete();
+            }
+        });
+        m_menu->addChild(finishNow);
+        finishNow->setPosition(0, -55);
+        m_menu->updateLayout();
         return true;
     }
 
@@ -142,7 +153,7 @@ SwitcherPopup* SwitcherPopup::create() {
     return nullptr;
 }
 bool SwitcherPopup::init() {
-    if (!Popup::init(400, 240, "geode.loader/GE_square02.png"))
+    if (!Popup::init(400, 280, "geode.loader/GE_square02.png"))
         return false;
 
     setTitle("Edit Player", "bigFont.fnt");
@@ -192,8 +203,7 @@ bool SwitcherPopup::init() {
         createMiscToggler("platOn.png"_spr,    "platOff.png"_spr,    13),
         createMiscToggler("sizeOn.png"_spr,    "sizeOff.png"_spr,    14),
         createMiscToggler("gravOn.png"_spr,    "gravOff.png"_spr,    15),
-        createMiscToggler("reverseOn.png"_spr, "reverseOff.png"_spr, 16),
-        createMiscToggler("portalOn.png"_spr,  "portalOff.png"_spr,  17)
+        createMiscToggler("reverseOn.png"_spr, "reverseOff.png"_spr, 16)
     };
 
     for(const auto& btn : m_gamemodeBtns) {
@@ -213,6 +223,13 @@ bool SwitcherPopup::init() {
         m_miscMenu->addChild(btn);
     }
     m_miscMenu->updateLayout();
+
+    // Dedicated portal button on its own row so it remains visible on mobile.
+    auto portalMenu = CCMenu::create();
+    auto portalButton = createMiscToggler("portalOn.png"_spr, "portalOff.png"_spr, 17);
+    portalMenu->addChild(portalButton);
+    portalMenu->setPosition(m_mainLayer->getContentWidth() / 2.f, 95.f);
+    m_mainLayer->addChild(portalMenu);
 
     // Secret menu shortcut: bottom-right lock icon.
     auto lockMenu = CCMenu::create();
