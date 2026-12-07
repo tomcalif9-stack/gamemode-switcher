@@ -1,4 +1,6 @@
 #include <Geode/binding/CCMenuItemSpriteExtra.hpp>
+#include <array>
+#include <string>
 #include <ui/SwitcherPopup.hpp>
 #include <hooks/PlayLayer.hpp>
 
