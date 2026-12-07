@@ -1,4 +1,4 @@
-#include <ui/SwitcherPopup.hpp>
+#include <ui/AstroPlusPopup.hpp>
 #include <Geode/modify/PauseLayer.hpp>
 
 using namespace geode::prelude;
@@ -16,10 +16,10 @@ namespace switcher {
             }
 
             auto button = CCMenuItemExt::createSpriteExtraWithFrameName("GJ_editModeBtn_001.png", 0.675f, [=](CCObject*) {
-                switcher::SwitcherPopup::create()->show();
+                switcher::AstroPlusPopup::create()->show();
             });
 
-            button->setID("gamemode-editor-button"_spr);
+            button->setID("astroplus-hub-button"_spr);
 
             rightMenu->addChild(button);
             rightMenu->updateLayout();
