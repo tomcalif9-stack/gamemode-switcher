@@ -19,6 +19,9 @@ struct HookPlayLayer : geode::Modify<HookPlayLayer, PlayLayer> {
         }
     };
 
+    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects);
+    void update(float dt);
+
     int getCurrentPlayerState();
     int getCurrentBoostState();
 
