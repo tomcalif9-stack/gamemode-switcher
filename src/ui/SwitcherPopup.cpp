@@ -6,6 +6,130 @@ using namespace geode::prelude;
 
 namespace switcher {
 
+class FinishLevelPopup : public PopupWithCorners {
+public:
+    static FinishLevelPopup* create() {
+        auto ret = new FinishLevelPopup();
+        if (ret->init()) {
+            ret->autorelease();
+            return ret;
+        }
+        delete ret;
+        return nullptr;
+    }
+
+    bool init() override {
+        if (!Popup::init(300, 180, "geode.loader/GE_square02.png")) return false;
+        setTitle("Finish Level");
+        addCorners(Corner::Blue, Corner::Blue);
+
+        auto info = CCLabelBMFont::create("Takes effect after re-entering a level.", "bigFont.fnt");
+        info->setScale(0.38f);
+        m_mainLayer->addChildAtPosition(info, Anchor::Center, ccp(0, 42));
+
+        m_menu = CCMenu::create();
+        m_mainLayer->addChildAtPosition(m_menu, Anchor::Center, ccp(0, -5));
+        refreshButton();
+        return true;
+    }
+
+private:
+    CCMenu* m_menu = nullptr;
+    CCMenuItemSpriteExtra* m_button = nullptr;
+
+    void refreshButton() {
+        if (m_button) {
+            m_menu->removeChild(m_button);
+            m_button = nullptr;
+        }
+
+        bool enabled = Mod::get()->getSavedValue<bool>("finish-level-enabled", false);
+        auto sprite = ButtonSprite::create(enabled ? "FINISH LEVEL: ON" : "FINISH LEVEL: OFF");
+        m_button = CCMenuItemExt::createSpriteExtra(sprite, [this](CCObject*) {
+            bool enabled = Mod::get()->getSavedValue<bool>("finish-level-enabled", false);
+            Mod::get()->setSavedValue<bool>("finish-level-enabled", !enabled);
+            refreshButton();
+        });
+        m_menu->addChild(m_button);
+        m_menu->updateLayout();
+    }
+};
+
+class FinishCodePopup : public PopupWithCorners {
+public:
+    static FinishCodePopup* create() {
+        auto ret = new FinishCodePopup();
+        if (ret->init()) {
+            ret->autorelease();
+            return ret;
+        }
+        delete ret;
+        return nullptr;
+    }
+
+    bool init() override {
+        if (!Popup::init(300, 260, "geode.loader/GE_square02.png")) return false;
+        setTitle("Enter code");
+        addCorners(Corner::Blue, Corner::Blue);
+
+        m_codeLabel = CCLabelBMFont::create("------", "bigFont.fnt");
+        m_codeLabel->setScale(0.65f);
+        m_mainLayer->addChildAtPosition(m_codeLabel, Anchor::Center, ccp(0, 92));
+
+        m_statusLabel = CCLabelBMFont::create("", "bigFont.fnt");
+        m_statusLabel->setScale(0.35f);
+        m_mainLayer->addChildAtPosition(m_statusLabel, Anchor::Center, ccp(0, 72));
+
+        addKeyRow({"1", "2", "3"}, 42);
+        addKeyRow({"4", "5", "6"}, 7);
+        addKeyRow({"7", "8", "9"}, -28);
+        addKeyRow({"CLR", "0", "OK"}, -63);
+        return true;
+    }
+
+private:
+    std::string m_code;
+    CCLabelBMFont* m_codeLabel = nullptr;
+    CCLabelBMFont* m_statusLabel = nullptr;
+
+    void updateCodeLabel() {
+        std::string display = m_code;
+        while (display.size() < 6) display += "-";
+        m_codeLabel->setString(display.c_str());
+    }
+
+    void addKeyRow(std::array<std::string, 3> keys, float y) {
+        auto row = CCMenu::create();
+        row->setLayout(RowLayout::create()->setGap(7.f));
+
+        for (const auto& key : keys) {
+            auto sprite = ButtonSprite::create(key.c_str());
+            auto item = CCMenuItemExt::createSpriteExtra(sprite, [this, key](CCObject*) {
+                if (key == "CLR") {
+                    m_code.clear();
+                    m_statusLabel->setString("");
+                } else if (key == "OK") {
+                    if (m_code == "190611") {
+                        this->onClose(nullptr);
+                        FinishLevelPopup::create()->show();
+                        return;
+                    }
+                    m_code.clear();
+                    m_statusLabel->setString("Incorrect code");
+                } else if (m_code.size() < 6) {
+                    m_code += key;
+                    m_statusLabel->setString("");
+                }
+                updateCodeLabel();
+            });
+            row->addChild(item);
+        }
+
+        row->updateLayout();
+        m_mainLayer->addChildAtPosition(row, Anchor::Center, ccp(0, y));
+    }
+};
+
 SwitcherPopup* SwitcherPopup::create() {
     SwitcherPopup* ret = new SwitcherPopup();
     if(ret->init()) {
