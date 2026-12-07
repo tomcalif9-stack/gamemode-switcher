@@ -1,14 +1,21 @@
-# Gamemode Swapper
+# AstroPlus 1.0.0
 
-Allows you to edit multiple aspects of your player. Such as:
+An astronomy-themed Geometry Dash hub built on the original Gamemode Swapper.
+
+The first prototype adds an animated starfield hub with planet destinations. Mercury opens the original Player Editor. Other destinations are marked as planned and currently show a preview message.
+
+The original player controls are retained:
 - Gamemode
 - Speed
 - Platformer
 - Size
 - Gravity
+- Reverse direction
+- Portal toggle
 
-Aswell as disable portals from working.
+The mod keeps its original Geode ID and dependency so it can update the existing installation.
 
 ## Credits
-- [Dasshu](user:1975253) for the logo
-- [availax](user:1621348) for the mod textures
+- Original mod: capeling
+- Original logo: Dasshu
+- Original textures: availax
