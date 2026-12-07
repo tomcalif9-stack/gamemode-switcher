@@ -12,9 +12,9 @@
 		"source": "https://github.com/tomcalif9-stack/gamemode-switcher",
 		"homepage": "https://github.com/tomcalif9-stack/gamemode-switcher"
 	},
-	"version": "v1.0.0",
-	"developer": "tomcalif9-stack",
-	"description": "A Geometry Dash player editor with an astronomy-themed animated hub. Existing player controls are retained.",
+	"version": "v1.2.0",
+	"developer": "capeling",
+	"description": "AstroPlus 1.0.0: an astronomy-themed Geometry Dash hub. The original player editor controls are retained.",
 	"dependencies": {
 		"geode.node-ids": {
 			"version": "1.24.0-beta.1",
@@ -32,6 +32,7 @@
 		"gameplay",
 		"interface",
 		"customization",
+		"cheat",
 		"offline",
 		"utility"
 	]
