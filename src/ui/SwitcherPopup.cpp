@@ -38,10 +38,10 @@ public:
             auto layer = HookPlayLayer::get();
             // Do not complete practice runs.
             if (!layer || layer->m_isPracticeMode) return;
+            // Queue completion so it runs from PlayLayer::update,
+            // not from a modal callback.
+            layer->m_fields->m_finishQueued = true;
             this->onClose(nullptr);
-            // The game's own completion entry point (same native call used by
-            // instant-complete examples) is invoked after dismissing the modal.
-            layer->levelComplete();
         });
         m_menu->addChild(finishNow);
         finishNow->setPosition(0, -55);
@@ -227,9 +227,24 @@ bool SwitcherPopup::init() {
     }
     m_miscMenu->updateLayout();
 
-    // Dedicated portal button on its own row so it remains visible on mobile.
+    // Dedicated portal toggle. Apply immediately on tap rather than storing
+    // it in m_actions, so it works independently of the popup's close action.
     auto portalMenu = CCMenu::create();
-    auto portalButton = createMiscToggler("portalOn.png"_spr, "portalOff.png"_spr, 17);
+    auto portalButton = CCMenuItemExt::createTogglerWithFrameName(
+        "portalOn.png"_spr, "portalOff.png"_spr, 0.9f,
+        [](CCMenuItemToggler*) {
+            auto layer = HookPlayLayer::get();
+            if (layer) {
+                layer->m_fields->m_portalsEnabled = !layer->m_fields->m_portalsEnabled;
+            }
+        }
+    );
+    auto portalDisabled = CCSprite::createWithSpriteFrameName("portalOn.png"_spr);
+    portalDisabled->setScale(0.9f);
+    portalButton->toggle(portalDisabled);
+    if (auto layer = HookPlayLayer::get()) {
+        portalButton->toggle(layer->m_fields->m_portalsEnabled);
+    }
     portalMenu->addChild(portalButton);
     m_mainLayer->addChildAtPosition(portalMenu, Anchor::Center, ccp(0, -95.f));
 
