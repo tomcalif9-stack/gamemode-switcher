@@ -41,7 +41,7 @@ private:
 
     void refreshButton() {
         if (m_button) {
-            m_menu->removeChild(m_button);
+            m_menu->removeChild(m_button, true);
             m_button = nullptr;
         }
 
