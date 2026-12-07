@@ -5,8 +5,8 @@ using namespace geode::prelude;
 
 namespace switcher {
 
-bool HookPlayLayer::init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
-    if (!PlayLayer::init(level, useReplay, dontCreateObjects)) {
+bool HookPlayLayer::init(GJGameLevel* level, bool useReplay) {
+    if (!PlayLayer::init(level, useReplay)) {
         return false;
     }
 
