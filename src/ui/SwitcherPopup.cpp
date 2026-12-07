@@ -228,7 +228,7 @@ bool SwitcherPopup::init() {
     auto portalMenu = CCMenu::create();
     auto portalButton = createMiscToggler("portalOn.png"_spr, "portalOff.png"_spr, 17);
     portalMenu->addChild(portalButton);
-    portalMenu->setPosition(m_mainLayer->getContentWidth() / 2.f, 95.f);
+    portalMenu->setPosition(m_mainLayer->getContentWidth() / 2.f, -95.f);
     m_mainLayer->addChild(portalMenu);
 
     // Secret menu shortcut: bottom-right lock icon.
