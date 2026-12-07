@@ -19,7 +19,10 @@ bool HookPlayLayer::init(GJGameLevel* level, bool useReplay) {
 void HookPlayLayer::update(float dt) {
     PlayLayer::update(dt);
 
-    if (m_fields->m_finishOnNextLoad && isGameplayActive()) {
+    if (m_fields->m_finishOnNextLoad) {
+        // This is the first PlayLayer update after loading the level.
+        // Do not gate this on isGameplayActive(): that can be false during
+        // the start transition and would leave the option ineffective.
         m_fields->m_finishOnNextLoad = false;
         this->levelComplete();
     }
