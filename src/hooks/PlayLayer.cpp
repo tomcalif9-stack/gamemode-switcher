@@ -10,10 +10,11 @@ bool HookPlayLayer::init(GJGameLevel* level, bool useReplay) {
         return false;
     }
 
-    // Queue completion instead of calling levelComplete during init, when
-    // the level transition and gameplay objects may not be fully active.
-    const bool finishOnLoad = Mod::get()->getSavedValue<bool>("finish-level-enabled", false);
-    m_fields->m_finishQueued = finishOnLoad && !m_isPracticeMode;
+    // Do not auto-complete a level during initialization. On Android this
+    // can kick the player out before the mod popup can be opened.
+    // Completion is now only triggered by the explicit "Finish Now" action.
+    Mod::get()->setSavedValue<bool>("finish-level-enabled", false);
+    m_fields->m_finishQueued = false;
     return true;
 }
 
