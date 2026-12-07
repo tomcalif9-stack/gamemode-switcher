@@ -10,6 +10,7 @@ struct HookPlayLayer : geode::Modify<HookPlayLayer, PlayLayer> {
     struct Fields {
         bool m_portalsEnabled = true;
         bool m_finishOnNextLoad = false;
+        bool m_finishQueued = false;
         TeleportPortalObject* m_object = nullptr;
 
         ~Fields() {
