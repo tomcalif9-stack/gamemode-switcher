@@ -28,17 +28,17 @@ bool AstroPlusPopup::init() {
     setCloseButtonSpr(closeSpr);
     m_closeBtn->setPosition(m_mainLayer->getContentWidth() / 2.f, 18.f);
 
-    // A lightweight animated starfield, built from existing GD font assets.
-    // Keep effects deliberately small so the hub stays responsive on mobile.
+    // Lightweight animated starfield using the game's own font assets.
     for (int i = 0; i < 18; ++i) {
         auto star = CCLabelBMFont::create("*", "bigFont.fnt");
         if (!star) continue;
         star->setScale(0.35f + (i % 3) * 0.12f);
         star->setOpacity(90 + (i % 5) * 25);
         star->setColor(ccc3(130, 190, 255));
-        const float x = -190.f + static_cast<float>((i * 73) % 380);
-        const float y = -112.f + static_cast<float>((i * 47) % 220);
-        star->setPosition(ccp(x, y));
+        star->setPosition(ccp(
+            -190.f + static_cast<float>((i * 73) % 380),
+            -112.f + static_cast<float>((i * 47) % 220)
+        ));
         m_mainLayer->addChild(star, -1);
         star->runAction(CCRepeatForever::create(CCSequence::create(
             CCFadeTo::create(0.7f + (i % 4) * 0.2f, 45),
@@ -51,7 +51,7 @@ bool AstroPlusPopup::init() {
     if (sun) {
         sun->setColor(ccc3(255, 205, 90));
         sun->setScale(0.8f);
-        sun->setPosition(ccp(0.f, 0.f));
+        sun->setPosition(CCPointZero);
         m_mainLayer->addChild(sun, 0);
         sun->runAction(CCRepeatForever::create(CCSequence::create(
             CCScaleTo::create(1.0f, 0.84f),
@@ -83,25 +83,25 @@ bool AstroPlusPopup::init() {
     };
 
     for (int i = 0; i < 6; ++i) {
-        auto sprite = ButtonSprite::create(destinations[i].label);
+        const auto destination = destinations[i];
+        auto sprite = ButtonSprite::create(destination.label);
         if (!sprite) continue;
         sprite->setScale(0.68f);
-        auto item = CCMenuItemExt::createSpriteExtra(sprite, [this, i, destinations](CCObject*) {
-            if (destinations[i].playerEditor) {
-                this->onClose(nullptr);
-                SwitcherPopup::create()->show();
+        auto item = CCMenuItemExt::createSpriteExtra(sprite, [this, destination](CCObject*) {
+            if (destination.playerEditor) {
+                openPlayerEditor();
                 return;
             }
-            showDestination(destinations[i].title, destinations[i].message);
+            showDestination(destination.title, destination.message);
         });
-        item->setPosition(ccp(destinations[i].x, destinations[i].y));
+        item->setPosition(ccp(destination.x, destination.y));
         item->setScale(0.82f);
+        menu->addChild(item);
         item->runAction(CCSequence::create(
             CCDelayTime::create(0.035f * i),
             CCEaseBackOut::create(CCScaleTo::create(0.28f, 1.f)),
             nullptr
         ));
-        menu->addChild(item);
     }
 
     auto hint = CCLabelBMFont::create("SELECT A PLANET  -  KEEP EXPLORING", "bigFont.fnt");
