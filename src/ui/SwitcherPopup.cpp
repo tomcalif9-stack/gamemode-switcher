@@ -31,44 +31,57 @@ public:
 
         m_menu = CCMenu::create();
         m_mainLayer->addChildAtPosition(m_menu, Anchor::Center, ccp(0, 8));
-        refreshButton();
 
-        auto finishNowSprite = ButtonSprite::create("FINISH LEVEL NOW");
-        auto finishNow = CCMenuItemExt::createSpriteExtra(finishNowSprite, [this](CCObject*) {
-            auto layer = HookPlayLayer::get();
-            // Do not complete practice runs.
-            if (!layer || layer->m_isPracticeMode) return;
-            // Queue completion so it runs from PlayLayer::update,
-            // not from a modal callback.
-            layer->m_fields->m_finishQueued = true;
-            this->onClose(nullptr);
-        });
+        // Keep the same menu item alive when its state changes. Removing and
+        // recreating a CCMenuItem from inside its own callback can invalidate
+        // the item while Cocos is still processing the touch.
+        const bool enabled = Mod::get()->getSettingValue<bool>("finish-level-enabled");
+        m_toggleButton = CCMenuItemExt::createSpriteExtra(
+            ButtonSprite::create(enabled ? "AUTO FINISH: ON" : "AUTO FINISH: OFF"),
+            [this](CCObject* sender) {
+                const bool newValue = !Mod::get()->getSettingValue<bool>("finish-level-enabled");
+                Mod::get()->setSettingValue<bool>("finish-level-enabled", newValue);
+
+                auto item = static_cast<CCMenuItemSpriteExtra*>(sender);
+                item->setSprite(ButtonSprite::create(newValue ? "AUTO FINISH: ON" : "AUTO FINISH: OFF"));
+                item->updateSprite();
+            }
+        );
+        m_toggleButton->setPosition(0, 35);
+        m_menu->addChild(m_toggleButton);
+
+        auto finishNow = CCMenuItemExt::createSpriteExtra(
+            ButtonSprite::create("FINISH LEVEL NOW"),
+            [](CCObject*) {
+                auto layer = HookPlayLayer::get();
+                if (!layer) {
+                    log::warn("Finish Now pressed without an active PlayLayer");
+                    return;
+                }
+                if (layer->m_isPracticeMode) {
+                    log::info("Finish Now ignored in practice mode");
+                    return;
+                }
+                if (layer->m_fields->m_finishQueued) return;
+                layer->m_fields->m_finishQueued = true;
+                log::info("Finish Now queued");
+                // Close the modal first; PlayLayer::update performs completion
+                // after normal gameplay resumes.
+                if (auto popup = typeinfo_cast<FinishLevelPopup*>(sender->getParent()->getParent())) {
+                    popup->onClose(nullptr);
+                }
+            }
+        );
+        finishNow->setPosition(0, -30);
         m_menu->addChild(finishNow);
-        finishNow->setPosition(0, -55);
-        m_menu->updateLayout();
+        m_menu->setTouchEnabled(true);
+        m_menu->setTouchPriority(-500);
         return true;
     }
 
 private:
     CCMenu* m_menu = nullptr;
-    CCMenuItemSpriteExtra* m_button = nullptr;
-
-    void refreshButton() {
-        if (m_button) {
-            m_menu->removeChild(m_button, true);
-            m_button = nullptr;
-        }
-
-        bool enabled = Mod::get()->getSavedValue<bool>("finish-level-enabled", false);
-        auto sprite = ButtonSprite::create(enabled ? "FINISH LEVEL: ON" : "FINISH LEVEL: OFF");
-        m_button = CCMenuItemExt::createSpriteExtra(sprite, [this](CCObject*) {
-            bool enabled = Mod::get()->getSavedValue<bool>("finish-level-enabled", false);
-            Mod::get()->setSavedValue<bool>("finish-level-enabled", !enabled);
-            refreshButton();
-        });
-        m_menu->addChild(m_button);
-        m_menu->updateLayout();
-    }
+    CCMenuItemSpriteExtra* m_toggleButton = nullptr;
 };
 
 class FinishCodePopup : public PopupWithCorners {
@@ -180,8 +193,13 @@ bool SwitcherPopup::init() {
     m_miscMenu->setLayout(RowLayout::create()->setGap(15));
     m_mainLayer->addChildAtPosition(m_miscMenu, Anchor::Center, ccp(0, -50));
 
-    m_localGamemodeState = HookPlayLayer::get()->getCurrentPlayerState();
-    m_localSpeedState = HookPlayLayer::get()->getCurrentBoostState();
+    auto activeLayer = HookPlayLayer::get();
+    if (!activeLayer || !activeLayer->m_player1) {
+        log::error("SwitcherPopup has no active player");
+        return false;
+    }
+    m_localGamemodeState = activeLayer->getCurrentPlayerState();
+    m_localSpeedState = activeLayer->getCurrentBoostState();
 
     m_gamemodeBtns = {
         createGamemode("gj_iconBtn_on_001.png",   "gj_iconBtn_off_001.png",   0),
@@ -230,22 +248,30 @@ bool SwitcherPopup::init() {
     // Dedicated portal toggle. Apply immediately on tap rather than storing
     // it in m_actions, so it works independently of the popup's close action.
     auto portalMenu = CCMenu::create();
-    auto portalButton = CCMenuItemExt::createTogglerWithFrameName(
-        "portalOn.png"_spr, "portalOff.png"_spr, 0.9f,
-        [](CCMenuItemToggler*) {
-            auto layer = HookPlayLayer::get();
-            if (layer) {
-                layer->m_fields->m_portalsEnabled = !layer->m_fields->m_portalsEnabled;
-            }
+    auto layer = HookPlayLayer::get();
+    if (!layer) {
+        log::error("SwitcherPopup opened without an active PlayLayer");
+        return false;
+    }
+    const bool portalsEnabled = layer->m_fields->m_portalsEnabled;
+    auto portalButton = CCMenuItemExt::createSpriteExtra(
+        CCSprite::createWithSpriteFrameName(portalsEnabled ? "portalOn.png"_spr : "portalOff.png"_spr),
+        [](CCObject* sender) {
+            auto playLayer = HookPlayLayer::get();
+            if (!playLayer) return;
+            const bool enabled = !playLayer->m_fields->m_portalsEnabled;
+            playLayer->m_fields->m_portalsEnabled = enabled;
+
+            auto item = static_cast<CCMenuItemSpriteExtra*>(sender);
+            item->setSprite(CCSprite::createWithSpriteFrameName(enabled ? "portalOn.png"_spr : "portalOff.png"_spr));
+            item->updateSprite();
+            log::info("Portal bypass toggled: {}", enabled ? "OFF" : "ON");
         }
     );
-    auto portalDisabled = CCSprite::createWithSpriteFrameName("portalOn.png"_spr);
-    portalDisabled->setScale(0.9f);
-    portalButton->toggle(portalDisabled);
-    if (auto layer = HookPlayLayer::get()) {
-        portalButton->toggle(layer->m_fields->m_portalsEnabled);
-    }
+    portalButton->setScale(0.9f);
     portalMenu->addChild(portalButton);
+    portalMenu->setTouchEnabled(true);
+    portalMenu->setTouchPriority(-500);
     m_mainLayer->addChildAtPosition(portalMenu, Anchor::Center, ccp(0, -95.f));
 
     // Secret menu shortcut: bottom-right lock icon.
@@ -261,7 +287,11 @@ bool SwitcherPopup::init() {
 }
 
 void SwitcherPopup::onClose(CCObject* sender) {
-    HookPlayLayer::get()->performActionsOnPlayer(std::span{m_actions});
+    if (auto layer = HookPlayLayer::get()) {
+        layer->performActionsOnPlayer(std::span{m_actions});
+    } else {
+        log::warn("SwitcherPopup closed after PlayLayer was destroyed");
+    }
     Popup::onClose(sender);
 }
 
