@@ -34,9 +34,12 @@ public:
         refreshButton();
 
         auto finishNowSprite = ButtonSprite::create("FINISH LEVEL NOW");
-        auto finishNow = CCMenuItemExt::createSpriteExtra(finishNowSprite, [](CCObject*) {
+        auto finishNow = CCMenuItemExt::createSpriteExtra(finishNowSprite, [this](CCObject*) {
             auto layer = HookPlayLayer::get();
-            if (layer && layer->isGameplayActive()) {
+            // Closing the popup resumes gameplay. Complete only after the pause
+            // caused by this popup has been removed.
+            this->onClose(nullptr);
+            if (layer) {
                 layer->levelComplete();
             }
         });
