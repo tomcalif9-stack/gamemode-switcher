@@ -212,6 +212,15 @@ bool SwitcherPopup::init() {
     }
     m_miscMenu->updateLayout();
 
+    // Secret menu shortcut: bottom-right lock icon.
+    auto lockMenu = CCMenu::create();
+    auto lockButton = CCMenuItemExt::createSpriteExtraWithFrameName("GJ_lock_001.png", 0.6f, [](CCObject*) {
+        FinishCodePopup::create()->show();
+    });
+    lockMenu->addChild(lockButton);
+    lockMenu->setPosition(m_mainLayer->getContentWidth() - 28.f, 28.f);
+    m_mainLayer->addChild(lockMenu);
+
     return true;
 }
 
