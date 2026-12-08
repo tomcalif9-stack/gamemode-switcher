@@ -25,41 +25,13 @@ void HookPlayLayer::update(float dt) {
 void HookPlayLayer::postUpdate(float dt) {
     PlayLayer::postUpdate(dt);
 
-    // Wait until the player is active, then use the game's matching end
-    // animation. The regular mode animation calls levelComplete() at the
-    // end of its sequence; the platformer animation has its own sequence.
+    // Complete directly. Skipping the portal/end animation avoids timing
+    // issues on long levels and uses the game's normal completion handler.
     if (m_fields->m_finishQueued && !m_fields->m_finishTriggered && m_player1 && m_player1->isRunning()) {
         m_fields->m_finishQueued = false;
         m_fields->m_finishTriggered = true;
-        log::info("Instant finish: starting completion animation (all modes)");
-        if (m_isPlatformer) {
-            // Use the game's platformer-specific finish sequence.
-            this->playPlatformerEndAnimationToPos(ccp(2, 2), false);
-        } else if (m_endPortal) {
-            // Move using PlayerObject's setPosition override (not setPositionX),
-            // which also synchronizes its physics position. Then ask the game
-            // to run its own portal check.
-            auto spawnPos = m_endPortal->getSpawnPos();
-            auto currentPos = m_player1->getPosition();
-            m_player1->setPosition(ccp(spawnPos.x, currentPos.y));
-            log::info("Instant finish: player moved to end portal x={}", spawnPos.x);
-            this->checkForEnd();
-
-            // checkForEnd sets m_endChecked synchronously before it starts
-            // the portal's end animation. Do NOT test m_levelEndAnimationStarted
-            // here: that flag can still be false while the portal animation is
-            // being scheduled, and calling levelComplete() immediately would
-            // close long levels before the cube reaches the portal.
-            if (!m_endChecked) {
-                log::warn("Instant finish: portal check was not accepted; using direct completion fallback");
-                this->levelComplete();
-            } else {
-                log::info("Instant finish: native portal trigger accepted; waiting for its completion callback");
-            }
-        } else {
-            log::warn("Instant finish: no end portal; using levelComplete fallback");
-            this->levelComplete();
-        }
+        log::info("Instant finish: completing level directly (no end animation)");
+        this->levelComplete();
     }
 }
 
