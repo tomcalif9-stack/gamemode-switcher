@@ -25,7 +25,7 @@ public:
         setTitle("Finish Level");
         addCorners(Corner::Blue, Corner::Blue);
 
-        auto info = CCLabelBMFont::create("Practice-only instant finish uses the game's end animation", "bigFont.fnt");
+        auto info = CCLabelBMFont::create("Instantly completes the current level in any mode", "bigFont.fnt");
         info->setScale(0.36f);
         m_mainLayer->addChildAtPosition(info, Anchor::Center, ccp(0, 48));
 
