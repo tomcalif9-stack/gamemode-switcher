@@ -34,8 +34,16 @@ void HookPlayLayer::postUpdate(float dt) {
         log::info("Instant finish: starting completion animation (all modes)");
         if (m_isPlatformer) {
             this->playPlatformerEndAnimationToPos(ccp(2, 2), false);
+        } else if (m_endPortal) {
+            // Let the game's own end-portal check start the regular
+            // completion sequence, so it uses the real portal position
+            // and calls levelComplete through the native animation.
+            auto portalX = m_endPortal->getPositionX();
+            auto targetX = m_endPortal->m_flippedX ? portalX - 1.f : portalX + 1.f;
+            m_player1->setPosition(ccp(targetX, m_player1->getPositionY()));
+            this->checkForEnd();
         } else {
-            this->playEndAnimationToPos(ccp(2, 2));
+            log::warn("Instant finish: no end portal found for normal mode");
         }
     }
 }
