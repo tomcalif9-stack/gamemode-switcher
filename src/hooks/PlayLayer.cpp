@@ -25,13 +25,38 @@ void HookPlayLayer::update(float dt) {
 void HookPlayLayer::postUpdate(float dt) {
     PlayLayer::postUpdate(dt);
 
-    // Complete directly. Skipping the portal/end animation avoids timing
-    // issues on long levels and uses the game's normal completion handler.
+    // Move the player to the end portal first, then let the game's native
+    // portal check run. This prevents the end sequence from starting while
+    // the player is still far from the end of a long level.
     if (m_fields->m_finishQueued && !m_fields->m_finishTriggered && m_player1 && m_player1->isRunning()) {
         m_fields->m_finishQueued = false;
         m_fields->m_finishTriggered = true;
-        log::info("Instant finish: completing level directly (no end animation)");
-        this->levelComplete();
+
+        if (m_isPlatformer) {
+            // Platformer has its own end sequence; keep its native behavior.
+            log::info("Instant finish: starting platformer end sequence");
+            this->playPlatformerEndAnimationToPos(ccp(2, 2), false);
+        } else if (m_endPortal) {
+            auto spawnPos = m_endPortal->getSpawnPos();
+            auto currentPos = m_player1->getPosition();
+            m_player1->setPosition(ccp(spawnPos.x, currentPos.y));
+            log::info("Instant finish: moved player to end portal x={}", spawnPos.x);
+
+            this->checkForEnd();
+
+            // m_endChecked is set synchronously when the native portal accepts
+            // the trigger. Avoid calling levelComplete() here: it can start
+            // completion before the native end sequence has finished.
+            if (!m_endChecked) {
+                log::warn("Instant finish: portal check rejected; completing directly");
+                this->levelComplete();
+            } else {
+                log::info("Instant finish: native portal accepted; waiting for its completion");
+            }
+        } else {
+            log::warn("Instant finish: no end portal; completing directly");
+            this->levelComplete();
+        }
     }
 }
 
