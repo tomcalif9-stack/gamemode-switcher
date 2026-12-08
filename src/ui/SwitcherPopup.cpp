@@ -293,9 +293,13 @@ void SwitcherPopup::onClose(CCObject* sender) {
 
 geode::Ref<CCMenuItemSpriteExtra> SwitcherPopup::createGamemode(const char* spriteOn, const char* spriteOff, int action) {
     geode::Ref<CCMenuItemSpriteExtra> ret = CCMenuItemExt::createSpriteExtraWithFrameName(spriteOff, 0.9f, [this](CCObject* sender){
-        m_actions[0] = static_cast<Action>(sender->getTag());
+        auto layer = HookPlayLayer::get();
+        if (!layer) return;
+        const auto action = static_cast<Action>(sender->getTag());
+        layer->performActionOnPlayer(action);
         m_localGamemodeState = sender->getTag();
         updateGamemodeButtons();
+        log::info("Gamemode button applied action {}", sender->getTag());
     });
 
     ret->setTag(action);
@@ -315,9 +319,13 @@ geode::Ref<CCMenuItemSpriteExtra> SwitcherPopup::createSpeed(const char* sprite,
     normalImage->setOpacity(150);
 
     geode::Ref<CCMenuItemSpriteExtra> ret = CCMenuItemExt::createSpriteExtra(normalImage, [this](CCObject* sender){
-        m_actions[1] = static_cast<Action>(sender->getTag());
-        m_localSpeedState = sender->getTag();
+        auto layer = HookPlayLayer::get();
+        if (!layer) return;
+        const auto action = static_cast<Action>(sender->getTag());
+        layer->performActionOnPlayer(action);
+        m_localSpeedState = sender->getTag() - 8;
         updateSpeedButtons();
+        log::info("Speed button applied action {}", sender->getTag());
     });
 
     ret->setTag(action);
@@ -331,9 +339,11 @@ geode::Ref<CCMenuItemSpriteExtra> SwitcherPopup::createSpeed(const char* sprite,
 
 geode::Ref<CCMenuItemToggler> SwitcherPopup::createMiscToggler(const char* spriteOn, const char* spriteOff, int action) {
     geode::Ref<CCMenuItemToggler> ret = CCMenuItemExt::createTogglerWithFrameName(spriteOn, spriteOff, 0.9f, [this](auto sender){
-        if(m_actions[sender->getTag() - 11] == static_cast<Action>(sender->getTag())) m_actions[sender->getTag() - 11] = static_cast<Action>(-1);
-        else m_actions[sender->getTag() - 11] = static_cast<Action>(sender->getTag());
-        //updateMiscButtons();
+        auto layer = HookPlayLayer::get();
+        if (!layer) return;
+        const auto action = static_cast<Action>(sender->getTag());
+        layer->performActionOnPlayer(action);
+        log::info("Misc button applied action {}", sender->getTag());
     });
 
     ret->setTag(action);
@@ -361,7 +371,7 @@ void SwitcherPopup::updateGamemodeButtons() {
 
 void SwitcherPopup::updateSpeedButtons() {
     for(const auto& btn : m_speedBtns) {
-        btn->setEnabled(btn->getTag() != m_localSpeedState);
+        btn->setEnabled(btn->getTag() != m_localSpeedState + 8);
     }
 }
 
