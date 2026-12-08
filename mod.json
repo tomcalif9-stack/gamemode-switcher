@@ -28,14 +28,6 @@
 			]
 		}
 	},
-	"settings": {
-		"finish-level-enabled": {
-			"type": "bool",
-			"name": "Auto-finish on level load",
-			"description": "Automatically completes the next level when it loads. Keep this OFF if you want to enter levels normally.",
-			"default": false
-		}
-	},
 	"tags": [
 		"gameplay",
 		"interface",
