@@ -9,7 +9,6 @@ namespace switcher {
 struct HookPlayLayer : geode::Modify<HookPlayLayer, PlayLayer> {
     struct Fields {
         bool m_portalsEnabled = true;
-        bool m_finishOnNextLoad = false;
         bool m_finishQueued = false;
         bool m_finishTriggered = false;
         bool m_hasRespawnedWithCheckpoint = false;
