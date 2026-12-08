@@ -32,24 +32,6 @@ public:
         m_menu = CCMenu::create();
         m_mainLayer->addChildAtPosition(m_menu, Anchor::Center, ccp(0, 8));
 
-        // Keep the same menu item alive when its state changes. Removing and
-        // recreating a CCMenuItem from inside its own callback can invalidate
-        // the item while Cocos is still processing the touch.
-        const bool enabled = Mod::get()->getSettingValue<bool>("finish-level-enabled");
-        m_toggleButton = CCMenuItemExt::createSpriteExtra(
-            ButtonSprite::create(enabled ? "AUTO FINISH: ON" : "AUTO FINISH: OFF"),
-            [this](CCObject* sender) {
-                const bool newValue = !Mod::get()->getSettingValue<bool>("finish-level-enabled");
-                Mod::get()->setSettingValue<bool>("finish-level-enabled", newValue);
-
-                auto item = static_cast<CCMenuItemSpriteExtra*>(sender);
-                item->setSprite(ButtonSprite::create(newValue ? "AUTO FINISH: ON" : "AUTO FINISH: OFF"));
-                item->updateSprite();
-            }
-        );
-        m_toggleButton->setPosition(0, 35);
-        m_menu->addChild(m_toggleButton);
-
         auto finishNow = CCMenuItemExt::createSpriteExtra(
             ButtonSprite::create("FINISH LEVEL NOW"),
             [this](CCObject*) {
@@ -58,19 +40,13 @@ public:
                     log::warn("Finish Now pressed without an active PlayLayer");
                     return;
                 }
-                if (!layer->m_isPracticeMode) {
-                    log::warn("Instant finish is available only in Practice Mode");
-                    return;
-                }
                 if (layer->m_fields->m_finishQueued || layer->m_fields->m_finishTriggered) return;
                 layer->m_fields->m_finishQueued = true;
-                log::info("Finish Now queued");
-                // Close the modal first; PlayLayer::postUpdate starts the
-                // game's end animation once the player is active again.
+                log::info("Finish Now queued for normal or practice mode");
                 this->onClose(nullptr);
             }
         );
-        finishNow->setPosition(0, -30);
+        finishNow->setPosition(0, 0);
         m_menu->addChild(finishNow);
         m_menu->setTouchEnabled(true);
         return true;
@@ -78,7 +54,6 @@ public:
 
 private:
     CCMenu* m_menu = nullptr;
-    CCMenuItemSpriteExtra* m_toggleButton = nullptr;
 };
 
 class FinishCodePopup : public PopupWithCorners {
