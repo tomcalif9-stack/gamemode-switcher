@@ -25,7 +25,7 @@ public:
         setTitle("Finish Level");
         addCorners(Corner::Blue, Corner::Blue);
 
-        auto info = CCLabelBMFont::create("Saved setting: auto-finish on level load", "bigFont.fnt");
+        auto info = CCLabelBMFont::create("Instant finish uses the game's end animation", "bigFont.fnt");
         info->setScale(0.36f);
         m_mainLayer->addChildAtPosition(info, Anchor::Center, ccp(0, 48));
 
@@ -58,15 +58,11 @@ public:
                     log::warn("Finish Now pressed without an active PlayLayer");
                     return;
                 }
-                if (layer->m_isPracticeMode) {
-                    log::info("Finish Now ignored in practice mode");
-                    return;
-                }
                 if (layer->m_fields->m_finishQueued) return;
                 layer->m_fields->m_finishQueued = true;
                 log::info("Finish Now queued");
-                // Close the modal first; PlayLayer::update performs completion
-                // after normal gameplay resumes.
+                // Close the modal first; PlayLayer::postUpdate starts the
+                // game's end animation once the player is active again.
                 this->onClose(nullptr);
             }
         );
