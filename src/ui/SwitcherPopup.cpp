@@ -25,7 +25,7 @@ public:
         setTitle("Finish Level");
         addCorners(Corner::Blue, Corner::Blue);
 
-        auto info = CCLabelBMFont::create("Instant finish uses the game's end animation", "bigFont.fnt");
+        auto info = CCLabelBMFont::create("Practice-only instant finish uses the game's end animation", "bigFont.fnt");
         info->setScale(0.36f);
         m_mainLayer->addChildAtPosition(info, Anchor::Center, ccp(0, 48));
 
@@ -58,7 +58,11 @@ public:
                     log::warn("Finish Now pressed without an active PlayLayer");
                     return;
                 }
-                if (layer->m_fields->m_finishQueued) return;
+                if (!layer->m_isPracticeMode) {
+                    log::warn("Instant finish is available only in Practice Mode");
+                    return;
+                }
+                if (layer->m_fields->m_finishQueued || layer->m_fields->m_finishTriggered) return;
                 layer->m_fields->m_finishQueued = true;
                 log::info("Finish Now queued");
                 // Close the modal first; PlayLayer::postUpdate starts the
