@@ -45,12 +45,16 @@ void HookPlayLayer::postUpdate(float dt) {
             log::info("Instant finish: player moved to end portal x={}", spawnPos.x);
             this->checkForEnd();
 
-            // Some levels / portal orientations may not satisfy checkForEnd's
-            // trigger conditions after relocation. Don't leave the player
-            // stranded or return to the menu without completion.
-            if (!m_levelEndAnimationStarted) {
-                log::warn("Instant finish: native portal check did not start; using levelComplete fallback");
+            // checkForEnd sets m_endChecked synchronously before it starts
+            // the portal's end animation. Do NOT test m_levelEndAnimationStarted
+            // here: that flag can still be false while the portal animation is
+            // being scheduled, and calling levelComplete() immediately would
+            // close long levels before the cube reaches the portal.
+            if (!m_endChecked) {
+                log::warn("Instant finish: portal check was not accepted; using direct completion fallback");
                 this->levelComplete();
+            } else {
+                log::info("Instant finish: native portal trigger accepted; waiting for its completion callback");
             }
         } else {
             log::warn("Instant finish: no end portal; using levelComplete fallback");
