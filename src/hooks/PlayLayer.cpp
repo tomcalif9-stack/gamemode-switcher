@@ -14,18 +14,61 @@ bool HookPlayLayer::init(GJGameLevel* level, bool useReplay) {
     // disable it from the mod's settings page even if a level completes
     // immediately after loading.
     const bool finishOnLoad = Mod::get()->getSettingValue<bool>("finish-level-enabled");
-    m_fields->m_finishQueued = finishOnLoad && !m_isPracticeMode;
+    m_fields->m_finishOnNextLoad = finishOnLoad && !m_isPracticeMode;
+    m_fields->m_finishQueued = false;
+    m_fields->m_finishTriggered = false;
+    m_fields->m_hasRespawnedWithCheckpoint = false;
     return true;
 }
 
 void HookPlayLayer::update(float dt) {
     PlayLayer::update(dt);
 
-    // Complete once, after the game's normal update has run.
-    if (m_fields->m_finishQueued && !m_isPracticeMode) {
-        m_fields->m_finishQueued = false;
+    // The optional load-time finish is kept separate from the manual button.
+    if (m_fields->m_finishOnNextLoad && !m_isPracticeMode) {
+        m_fields->m_finishOnNextLoad = false;
         this->levelComplete();
     }
+}
+
+void HookPlayLayer::postUpdate(float dt) {
+    PlayLayer::postUpdate(dt);
+
+    // Follow the stable QOLMod pattern: wait until the player is active,
+    // then request the game's end animation once instead of calling
+    // levelComplete() directly from a menu callback.
+    if (m_fields->m_finishQueued && m_player1 && m_player1->isRunning()) {
+        m_fields->m_finishQueued = false;
+        m_fields->m_finishTriggered = true;
+        log::info("Instant finish: starting end animation (practice={})", m_isPracticeMode);
+        this->playPlatformerEndAnimationToPos(ccp(2, 2), false);
+    }
+}
+
+void HookPlayLayer::resetLevel() {
+    m_fields->m_hasRespawnedWithCheckpoint = false;
+    m_fields->m_finishTriggered = false;
+    PlayLayer::resetLevel();
+}
+
+void HookPlayLayer::loadFromCheckpoint(CheckpointObject* checkpoint) {
+    m_fields->m_hasRespawnedWithCheckpoint = true;
+    PlayLayer::loadFromCheckpoint(checkpoint);
+}
+
+void HookPlayLayer::levelComplete() {
+    const bool instantFinish = m_fields->m_finishTriggered;
+    m_fields->m_finishTriggered = false;
+
+    // Practice completion follows QOLMod's one-attempt rule: a finish
+    // without checkpoint respawns can count as a completion; after a
+    // checkpoint, preserve practice mode and do not award a normal clear.
+    if (instantFinish && m_isPracticeMode) {
+        m_isPracticeMode = m_fields->m_hasRespawnedWithCheckpoint;
+        log::info("Instant finish reached levelComplete (checkpoint-used={})", m_fields->m_hasRespawnedWithCheckpoint);
+    }
+
+    PlayLayer::levelComplete();
 }
 
 int HookPlayLayer::getCurrentPlayerState() {
