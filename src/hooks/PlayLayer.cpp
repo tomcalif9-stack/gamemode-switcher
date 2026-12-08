@@ -12,7 +12,6 @@ bool HookPlayLayer::init(GJGameLevel* level, bool useReplay) {
 
     // Instant finish is manual and Practice Mode only. Never complete a
     // level automatically during PlayLayer initialization.
-    m_fields->m_finishOnNextLoad = false;
     m_fields->m_finishQueued = false;
     m_fields->m_finishTriggered = false;
     m_fields->m_hasRespawnedWithCheckpoint = false;
