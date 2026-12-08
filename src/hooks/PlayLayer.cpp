@@ -33,17 +33,28 @@ void HookPlayLayer::postUpdate(float dt) {
         m_fields->m_finishTriggered = true;
         log::info("Instant finish: starting completion animation (all modes)");
         if (m_isPlatformer) {
+            // Use the game's platformer-specific finish sequence.
             this->playPlatformerEndAnimationToPos(ccp(2, 2), false);
         } else if (m_endPortal) {
-            // Let the game's own end-portal check start the completion
-            // sequence. Calling playEndAnimationToPos directly bypasses the
-            // trigger condition and can return to the menu before completion.
+            // Move using PlayerObject's setPosition override (not setPositionX),
+            // which also synchronizes its physics position. Then ask the game
+            // to run its own portal check.
             auto spawnPos = m_endPortal->getSpawnPos();
-            m_player1->setPositionX(spawnPos.x);
-            log::info("Instant finish: player moved to end portal trigger x={}", spawnPos.x);
+            auto currentPos = m_player1->getPosition();
+            m_player1->setPosition(ccp(spawnPos.x, currentPos.y));
+            log::info("Instant finish: player moved to end portal x={}", spawnPos.x);
             this->checkForEnd();
+
+            // Some levels / portal orientations may not satisfy checkForEnd's
+            // trigger conditions after relocation. Don't leave the player
+            // stranded or return to the menu without completion.
+            if (!m_levelEndAnimationStarted) {
+                log::warn("Instant finish: native portal check did not start; using levelComplete fallback");
+                this->levelComplete();
+            }
         } else {
-            log::warn("Instant finish: no end portal found for normal mode");
+            log::warn("Instant finish: no end portal; using levelComplete fallback");
+            this->levelComplete();
         }
     }
 }
