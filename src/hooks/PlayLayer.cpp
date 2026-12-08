@@ -35,10 +35,13 @@ void HookPlayLayer::postUpdate(float dt) {
         if (m_isPlatformer) {
             this->playPlatformerEndAnimationToPos(ccp(2, 2), false);
         } else if (m_endPortal) {
-            // Use the end portal's actual animation destination. The end
-            // animation's native callback calls levelComplete(), which
-            // handles the completion panel and level rewards.
-            this->playEndAnimationToPos(m_endPortal->getSpawnPos());
+            // Let the game's own end-portal check start the completion
+            // sequence. Calling playEndAnimationToPos directly bypasses the
+            // trigger condition and can return to the menu before completion.
+            auto spawnPos = m_endPortal->getSpawnPos();
+            m_player1->setPositionX(spawnPos.x);
+            log::info("Instant finish: player moved to end portal trigger x={}", spawnPos.x);
+            this->checkForEnd();
         } else {
             log::warn("Instant finish: no end portal found for normal mode");
         }
