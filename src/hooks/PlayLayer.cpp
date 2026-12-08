@@ -38,7 +38,7 @@ void HookPlayLayer::postUpdate(float dt) {
             // Use the end portal's actual animation destination. The end
             // animation's native callback calls levelComplete(), which
             // handles the completion panel and level rewards.
-            this->playEndAnimationToPos(m_endPortal->getStartPos());
+            this->playEndAnimationToPos(m_endPortal->getSpawnPos());
         } else {
             log::warn("Instant finish: no end portal found for normal mode");
         }
