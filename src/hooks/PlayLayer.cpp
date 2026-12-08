@@ -10,11 +10,9 @@ bool HookPlayLayer::init(GJGameLevel* level, bool useReplay) {
         return false;
     }
 
-    // Auto-finish is an explicit Geode setting (default OFF), so users can
-    // disable it from the mod's settings page even if a level completes
-    // immediately after loading.
-    const bool finishOnLoad = Mod::get()->getSettingValue<bool>("finish-level-enabled");
-    m_fields->m_finishOnNextLoad = finishOnLoad && !m_isPracticeMode;
+    // Instant finish is manual and Practice Mode only. Never complete a
+    // level automatically during PlayLayer initialization.
+    m_fields->m_finishOnNextLoad = false;
     m_fields->m_finishQueued = false;
     m_fields->m_finishTriggered = false;
     m_fields->m_hasRespawnedWithCheckpoint = false;
@@ -24,11 +22,6 @@ bool HookPlayLayer::init(GJGameLevel* level, bool useReplay) {
 void HookPlayLayer::update(float dt) {
     PlayLayer::update(dt);
 
-    // The optional load-time finish is kept separate from the manual button.
-    if (m_fields->m_finishOnNextLoad && !m_isPracticeMode) {
-        m_fields->m_finishOnNextLoad = false;
-        this->levelComplete();
-    }
 }
 
 void HookPlayLayer::postUpdate(float dt) {
@@ -37,7 +30,7 @@ void HookPlayLayer::postUpdate(float dt) {
     // Follow the stable QOLMod pattern: wait until the player is active,
     // then request the game's end animation once instead of calling
     // levelComplete() directly from a menu callback.
-    if (m_fields->m_finishQueued && m_player1 && m_player1->isRunning()) {
+    if (m_fields->m_finishQueued && m_isPracticeMode && !m_fields->m_finishTriggered && m_player1 && m_player1->isRunning()) {
         m_fields->m_finishQueued = false;
         m_fields->m_finishTriggered = true;
         log::info("Instant finish: starting end animation (practice={})", m_isPracticeMode);
