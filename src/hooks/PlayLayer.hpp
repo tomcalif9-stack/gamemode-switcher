@@ -11,7 +11,6 @@ struct HookPlayLayer : geode::Modify<HookPlayLayer, PlayLayer> {
         bool m_portalsEnabled = true;
         bool m_finishQueued = false;
         bool m_finishTriggered = false;
-        bool m_hasRespawnedWithCheckpoint = false;
         TeleportPortalObject* m_object = nullptr;
 
         ~Fields() {
@@ -24,9 +23,6 @@ struct HookPlayLayer : geode::Modify<HookPlayLayer, PlayLayer> {
     bool init(GJGameLevel* level, bool useReplay);
     void update(float dt);
     void postUpdate(float dt);
-    void resetLevel();
-    void loadFromCheckpoint(CheckpointObject* checkpoint);
-    void levelComplete();
 
     int getCurrentPlayerState();
     int getCurrentBoostState();
