@@ -10,8 +10,8 @@ bool HookPlayLayer::init(GJGameLevel* level, bool useReplay) {
         return false;
     }
 
-    // Instant finish is manual and Practice Mode only. Never complete a
-    // level automatically during PlayLayer initialization.
+    // Instant finish is manual. Never complete a level automatically during
+    // PlayLayer initialization.
     m_fields->m_finishQueued = false;
     m_fields->m_finishTriggered = false;
     return true;
@@ -25,14 +25,18 @@ void HookPlayLayer::update(float dt) {
 void HookPlayLayer::postUpdate(float dt) {
     PlayLayer::postUpdate(dt);
 
-    // Follow the stable QOLMod pattern: wait until the player is active,
-    // then request the game's end animation once instead of calling
-    // levelComplete() directly from a menu callback.
+    // Wait until the player is active, then use the game's matching end
+    // animation. The regular mode animation calls levelComplete() at the
+    // end of its sequence; the platformer animation has its own sequence.
     if (m_fields->m_finishQueued && !m_fields->m_finishTriggered && m_player1 && m_player1->isRunning()) {
         m_fields->m_finishQueued = false;
         m_fields->m_finishTriggered = true;
-        log::info("Instant finish: starting end animation (all modes)");
-        this->playPlatformerEndAnimationToPos(ccp(2, 2), false);
+        log::info("Instant finish: starting completion animation (all modes)");
+        if (m_isPlatformer) {
+            this->playPlatformerEndAnimationToPos(ccp(2, 2), false);
+        } else {
+            this->playEndAnimationToPos(ccp(2, 2));
+        }
     }
 }
 
